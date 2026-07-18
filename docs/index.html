@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pet Care Calculators — dog age, cat age & food ration</title>
+<meta name="description" content="Free demo of standard veterinary formulas: dog/cat age in human years and daily food ration (RER/MER). Open source, zero dependencies.">
+<style>
+  :root {
+    --forest: #1f4d3a;
+    --sage: #a7c4a0;
+    --bg: #fafaf9;
+    --border: #e7e5e4;
+    --text: #292524;
+    --muted: #78716c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5; padding: 2rem 1rem 4rem;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+  .sub { color: var(--muted); font-size: .95rem; margin-bottom: 1.5rem; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tabs button {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: .55rem .9rem; border-radius: .6rem; font-size: .9rem; font-weight: 600;
+    cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--forest); color: #fff; border-color: var(--forest); }
+  section[hidden] { display: none; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; }
+  .field { margin-bottom: 1rem; }
+  label, .lbl { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .3rem; }
+  select, input {
+    width: 100%; padding: .6rem .7rem; border: 1px solid var(--border);
+    border-radius: .55rem; font-size: .95rem; background: #fff;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .result {
+    margin-top: 1.25rem; background: var(--forest); color: #fff;
+    border-radius: 1rem; padding: 1.4rem; text-align: center;
+  }
+  .result .big { font-size: 2rem; font-weight: 700; }
+  .result .small { opacity: .75; font-size: .85rem; }
+  .result .stage { color: var(--sage); font-size: .9rem; font-weight: 600; margin-top: .3rem; }
+  .note { font-size: .78rem; color: var(--muted); margin-top: 1rem; }
+  .warn {
+    margin-top: 1rem; background: #fffbeb; border: 1px solid #fde68a;
+    border-radius: .8rem; padding: 1rem; font-size: .82rem; color: #78350f;
+  }
+  footer { margin-top: 2.5rem; text-align: center; font-size: .85rem; color: var(--muted); }
+  footer a { color: var(--forest); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🐾 Pet Care Calculators</h1>
+  <p class="sub">
+    Standard veterinary formulas, open source and dependency-free.
+    <a href="https://github.com/Alfredo-Lo/pet-care-calculators">Source on GitHub</a>.
+  </p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="dog-age">🐕 Dog age</button>
+    <button role="tab" aria-selected="false" data-tab="cat-age">🐈 Cat age</button>
+    <button role="tab" aria-selected="false" data-tab="food">🍽️ Food ration</button>
+  </div>
+
+  <section id="dog-age" class="card" role="tabpanel">
+    <div class="row">
+      <div class="field">
+        <label for="da-years">Years</label>
+        <select id="da-years"></select>
+      </div>
+      <div class="field">
+        <label for="da-months">Months</label>
+        <select id="da-months"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="da-size">Dog size</label>
+      <select id="da-size">
+        <option value="small">Small (up to 10 kg)</option>
+        <option value="medium" selected>Medium (10–25 kg)</option>
+        <option value="large">Large (25–45 kg)</option>
+        <option value="giant">Giant (over 45 kg)</option>
+      </select>
+    </div>
+    <div class="result" aria-live="polite">
+      <p class="small">Your dog's human-equivalent age</p>
+      <p class="big"><span id="da-result">28</span> human years</p>
+      <p class="stage" id="da-stage"></p>
+    </div>
+  </section>
+
+  <section id="cat-age" class="card" role="tabpanel" hidden>
+    <div class="row">
+      <div class="field">
+        <label for="ca-years">Years</label>
+        <select id="ca-years"></select>
+      </div>
+      <div class="field">
+        <label for="ca-months">Months</label>
+        <select id="ca-months"></select>
+      </div>
+    </div>
+    <div class="result" aria-live="polite">
+      <p class="small">Your cat's human-equivalent age</p>
+      <p class="big"><span id="ca-result">28</span> human years</p>
+      <p class="stage" id="ca-stage"></p>
+    </div>
+  </section>
+
+  <section id="food" class="card" role="tabpanel" hidden>
+    <div class="row">
+      <div class="field">
+        <label for="fo-weight">Dog weight (kg)</label>
+        <input id="fo-weight" type="number" min="0.5" max="100" step="0.5" value="12">
+      </div>
+      <div class="field">
+        <label for="fo-stage">Life stage</label>
+        <select id="fo-stage">
+          <option value="puppy_under_4m">Puppy (under 4 months)</option>
+          <option value="puppy_4_12m">Puppy (4–12 months)</option>
+          <option value="adult" selected>Adult (1–7 years)</option>
+          <option value="senior">Senior (over 7 years)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" id="fo-adult-row">
+      <div class="field">
+        <label for="fo-neutered">Neutered?</label>
+        <select id="fo-neutered">
+          <option value="yes" selected>Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fo-activity">Activity level</label>
+        <select id="fo-activity">
+          <option value="low">Low</option>
+          <option value="normal" selected>Normal</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <span class="lbl">Food type</span>
+        <select id="fo-diet" aria-label="Food type">
+          <option value="kibble" selected>🥣 Dry kibble</option>
+          <option value="homemade">🍲 Homemade food</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fo-kcal">Energy (kcal / 100 g)</label>
+        <input id="fo-kcal" type="number" min="80" max="600" step="5" value="350">
+      </div>
+    </div>
+    <div class="result" aria-live="polite">
+      <p class="small">Orientative daily ration</p>
+      <p class="big"><span id="fo-grams">—</span> g / day</p>
+      <p class="small">≈ <span id="fo-kcalday">—</span> kcal/day, in <span id="fo-meals">2</span> meals</p>
+    </div>
+    <div class="warn" id="fo-warn" hidden>
+      ⚠️ <strong>Calories are only half the problem.</strong> A homemade diet also needs to be
+      nutritionally balanced — chicken and rice is not a complete diet. Ask your vet for a
+      recipe formulated for your dog.
+    </div>
+  </section>
+
+  <p class="note">
+    Formulas: age equivalence (first year ≈ 15 human years, second +9, then a size/species
+    factor per year) and RER = 70 × weight<sup>0.75</sup> with life-stage and activity factors.
+    Results are orientative — not veterinary advice.
+  </p>
+
+  <footer>
+    Made by <a href="https://kotapet.es">KOTApet</a> — the full app also tracks vaccines,
+    weight, documents and more. <a href="https://kotapet.es/herramientas">Try the tools in Spanish</a>.
+  </footer>
+</main>
+
+<script>
+// --- formulas (mirrors src/index.ts) -------------------------------------
+const DOG_SIZE_FACTORS = { small: 4, medium: 4.5, large: 5, giant: 5.5 };
+const DOG_SENIOR_FROM = { small: 10, medium: 9, large: 8, giant: 7 };
+const CAT_FACTOR = 4;
+const ACTIVITY_FACTORS = { low: 0.9, normal: 1, high: 1.25 };
+
+function ageToHumanYears(ageYears, factor) {
+  if (ageYears <= 0) return 0;
+  if (ageYears <= 1) return ageYears * 15;
+  if (ageYears <= 2) return 15 + (ageYears - 1) * 9;
+  return 24 + (ageYears - 2) * factor;
+}
+function dailyEnergyRequirement(kg, stage, neutered, activity) {
+  const rer = 70 * Math.pow(kg, 0.75);
+  const stageFactor =
+    stage === "puppy_under_4m" ? 3 :
+    stage === "puppy_4_12m" ? 2 :
+    stage === "senior" ? 1.4 :
+    neutered ? 1.6 : 1.8;
+  const isPuppy = stage === "puppy_under_4m" || stage === "puppy_4_12m";
+  return rer * stageFactor * (isPuppy ? 1 : ACTIVITY_FACTORS[activity]);
+}
+
+// --- UI wiring -------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+
+// tabs
+document.querySelectorAll(".tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b === btn));
+    document.querySelectorAll("section[role=tabpanel]").forEach((s) => (s.hidden = s.id !== btn.dataset.tab));
+  });
+});
+
+// populate year/month selects
+for (const [sel, n] of [["da-years", 26], ["da-months", 12], ["ca-years", 26], ["ca-months", 12]]) {
+  $(sel).innerHTML = Array.from({ length: n }, (_, i) => `<option>${i}</option>`).join("");
+}
+$("da-years").value = 3; $("ca-years").value = 3;
+
+function stageLabel(kind, age, size) {
+  if (age < 1) return "🍼 Puppy";
+  if (kind === "cat") {
+    if (age >= 11) return "👴 Senior";
+    if (age >= 7) return "🧑 Mature adult";
+    return "💪 Adult";
+  }
+  return age >= DOG_SENIOR_FROM[size] ? "👴 Senior" : "💪 Adult";
+}
+
+function updateDog() {
+  const age = Number($("da-years").value) + Number($("da-months").value) / 12;
+  const size = $("da-size").value;
+  $("da-result").textContent = Math.round(ageToHumanYears(age, DOG_SIZE_FACTORS[size]));
+  $("da-stage").textContent = age > 0 ? "Life stage: " + stageLabel("dog", age, size) : "";
+}
+function updateCat() {
+  const age = Number($("ca-years").value) + Number($("ca-months").value) / 12;
+  $("ca-result").textContent = Math.round(ageToHumanYears(age, CAT_FACTOR));
+  $("ca-stage").textContent = age > 0 ? "Life stage: " + stageLabel("cat", age) : "";
+}
+function updateFood() {
+  const kg = Number($("fo-weight").value);
+  const stage = $("fo-stage").value;
+  const isPuppy = stage.startsWith("puppy");
+  $("fo-adult-row").style.display = isPuppy ? "none" : "";
+  const kcal100 = Number($("fo-kcal").value);
+  const valid = kg > 0 && kg <= 100 && kcal100 >= 80 && kcal100 <= 600;
+  if (!valid) { $("fo-grams").textContent = "—"; $("fo-kcalday").textContent = "—"; return; }
+  const kcalDay = dailyEnergyRequirement(kg, stage, $("fo-neutered").value === "yes", $("fo-activity").value);
+  const grams = (kcalDay / kcal100) * 100;
+  const meals = stage === "puppy_under_4m" ? 4 : stage === "puppy_4_12m" ? 3 : 2;
+  $("fo-grams").textContent = Math.round(grams);
+  $("fo-kcalday").textContent = Math.round(kcalDay);
+  $("fo-meals").textContent = meals;
+  $("fo-warn").hidden = $("fo-diet").value !== "homemade";
+}
+$("fo-diet").addEventListener("change", () => {
+  $("fo-kcal").value = $("fo-diet").value === "homemade" ? 150 : 350;
+  updateFood();
+});
+
+["da-years", "da-months", "da-size"].forEach((id) => $(id).addEventListener("change", updateDog));
+["ca-years", "ca-months"].forEach((id) => $(id).addEventListener("change", updateCat));
+["fo-weight", "fo-stage", "fo-neutered", "fo-activity", "fo-kcal"].forEach((id) => {
+  $(id).addEventListener("input", updateFood);
+  $(id).addEventListener("change", updateFood);
+});
+
+updateDog(); updateCat(); updateFood();
+</script>
+</body>
+</html>

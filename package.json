@@ -1,0 +1,30 @@
+{
+  "name": "pet-care-calculators",
+  "version": "1.0.0",
+  "description": "Standard veterinary formulas as pure TypeScript functions: pet age → human years (dogs by size, cats) and daily food ration (RER/MER energy needs).",
+  "keywords": [
+    "pets",
+    "dog",
+    "cat",
+    "veterinary",
+    "dog-age",
+    "cat-age",
+    "dog-food",
+    "RER",
+    "MER",
+    "calculator"
+  ],
+  "license": "MIT",
+  "author": "KOTApet (https://kotapet.es)",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Alfredo-Lo/pet-care-calculators.git"
+  },
+  "homepage": "https://kotapet.es/herramientas"
+}
